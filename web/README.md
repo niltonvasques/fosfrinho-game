@@ -22,6 +22,8 @@ A run-and-gun remake of the original libGDX game in this repository, for 1 to 4 
 | Fire with auto-aim | hold the red button | J or X |
 | Aim yourself | drag the red button | mouse |
 
+On phones the game goes full screen when a match starts. iPhones do not allow that for web pages, so there, add it to the Home Screen.
+
 Friends join with a 4-letter code (phones need internet to find each other, through the public PeerJS server) or by QR pairing, which needs no internet at all: just the same Wi-Fi or hotspot.
 
 ## Publishing with GitHub Pages

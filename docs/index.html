@@ -7,6 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#24093f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fosfrinho">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -69,7 +71,7 @@ label.tick{display:flex;gap:10px;align-items:center;min-height:44px}label.tick i
 #pills canvas{width:34px;flex:none}#pills b{flex:1;text-align:right;font-size:18px;line-height:1;padding-top:3px;text-shadow:0 1px 3px #1d0638}
 #pills .mine{box-shadow:0 0 0 2px #fff6e3}#pills .lead b{color:#ffe98a}
 #time{position:absolute;left:50%;translate:-50% 0;font-size:26px;line-height:1.35;text-shadow:0 2px 6px #1d0638,0 0 2px #1d0638}#time.late{color:#ff9d86}
-#pauseBtn{pointer-events:auto;width:44px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:14px;box-shadow:none;background:#1d0638c0}
+#fullBtn,#pauseBtn{pointer-events:auto;width:44px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:14px;box-shadow:none;background:#1d0638c0}
 #pauseBtn::before{content:"";width:14px;height:16px;border:solid var(--cream);border-width:0 5px}
 #feed{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(58px + env(safe-area-inset-top,0px));display:grid;gap:4px;justify-items:end}
 #feed div{background:#1d0638c4;border-right:4px solid var(--c,#d9c3e0);border-radius:10px;padding:3px 10px;font-size:14px}
@@ -88,9 +90,11 @@ label.file{display:grid;place-items:center;min-height:48px;border-radius:16px;ba
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #pills .out{opacity:.45;filter:grayscale(1)}
 button{font-family:"Lilita One","Baloo 2","Trebuchet MS",sans-serif;font-weight:400}
-#pauseBtn{margin-left:auto}.panel{align-content:safe end}.mid,#levels{align-content:safe center}
+#pills{flex:1}#fullBtn{margin-left:auto}#fullBtn[hidden]+#pauseBtn{margin-left:auto}.panel{align-content:safe end}.mid,#levels{align-content:safe center}
 @media(orientation:landscape){#menu{align-content:safe center}#levels .card{max-width:760px}#levels .cards{grid-template-columns:1fr 1fr}}
 @media(orientation:landscape) and (max-height:480px){#how{display:none}#heroes canvas{width:78%;margin:0 auto 2px}.cards button{min-height:50px;padding:5px 12px}#levels h2{display:none}}
+@media(orientation:landscape) and (max-height:380px){.card{padding:9px 14px;gap:6px}#menu input{min-height:40px;padding:4px 14px}#heroes canvas{width:56%}#heroes button{padding:0 0 4px}button.go{min-height:44px;padding:4px}}
+.row .plain{padding-inline:4px}#steps{display:grid;gap:12px;font-size:17px}#steps svg{vertical-align:-6px;margin:0 2px}
 </style>
 </head>
 <body>
@@ -98,7 +102,7 @@ button{font-family:"Lilita One","Baloo 2","Trebuchet MS",sans-serif;font-weight:
 <div id="safe"></div>
 
 <section id="hud" hidden>
-  <div class="top"><div id="pills"></div><div id="time"></div><button id="pauseBtn" aria-label="Pause"></button></div>
+  <div class="top"><div id="pills"></div><div id="time"></div><button id="fullBtn" aria-label="Full screen"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pauseBtn" aria-label="Pause"></button></div>
   <div id="feed" aria-live="polite"></div>
 </section>
 
@@ -111,7 +115,7 @@ button{font-family:"Lilita One","Baloo 2","Trebuchet MS",sans-serif;font-weight:
     <div class="row"><button id="host">Host a game</button><button id="joinOpen">Join a game</button></div>
     <p id="note" class="note"></p>
     <p id="how" class="dim">Up to 4 phones, on the same Wi-Fi. Join by code, or by QR with no internet.</p>
-    <div class="row"><button id="helpOpen" class="plain">How to play</button><button class="mute plain">Sound on</button></div>
+    <div class="row"><button id="helpOpen" class="plain">How to play</button><button id="fullOpen" class="plain">Full screen</button><button class="mute plain">Sound on</button></div>
   </div>
 </section>
 
@@ -195,6 +199,19 @@ button{font-family:"Lilita One","Baloo 2","Trebuchet MS",sans-serif;font-weight:
 
 <section id="pause" class="panel mid" hidden>
   <div class="card"><h2>Paused</h2><p id="pauseNote" class="dim"></p><button id="resume" class="go">Keep playing</button><div class="row"><button class="mute">Sound on</button><button id="full">Full screen</button></div><div class="row"><button id="retry">Restart level</button><button id="quit">Leave</button></div></div>
+</section>
+
+<section id="home" class="panel mid" hidden>
+  <div class="card">
+    <h2>Full screen on iPhone</h2>
+    <p>Safari on iPhone always keeps its bars on web pages. Add the game to your Home Screen and it opens without them, even with no internet.</p>
+    <ol id="steps">
+      <li><b>1.</b> Tap Share <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M7 9H3v13h16V9h-4M11 15V2M7 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> in Safari. It may be inside the ••• menu.</li>
+      <li><b>2.</b> Choose Add to Home Screen, then Add.</li>
+      <li><b>3.</b> Open the game from its new icon.</li>
+    </ol>
+    <button id="homeBack" class="go">Got it</button>
+  </div>
 </section>
 
 <section id="help" class="panel" hidden>
@@ -1331,7 +1348,7 @@ on('solo', () => show('levels')); on('levelsBack', () => show('menu')); on('host
 on('pairOpen', pairHost); on('pairBack', backToLobby); on('pairScan', pairScan); on('scanOpen', guestScan); on('scanBack', () => G.scanBack()); on('replyBack', () => { Pair.stop(); Net.close(); show('join'); }); $('photo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) Scan.photo(f); };
 on('joinBack', () => { Net.close(); $('joinGo').disabled = false; show('menu'); }); $('joinForm').onsubmit = e => { e.preventDefault(); Snd.start(); $('codeIn').blur(); joinGame($('codeIn').value); };
 on('start', () => { G.lobby = G.slots; startMatch(); }); on('lobbyBack', () => leave()); on('again', () => startMatch()); on('next', () => { G.level = Math.min(VS - 1, G.level + 1); store.set('level', G.level); startMatch(); }); on('toLobby', () => { G.lobby = G.slots.map(s => s && !s.bot ? s : null); openLobby(); }); on('toLevels', () => { leave(); show('levels'); }); on('overBack', () => leave());
-on('helpOpen', () => show('help')); on('helpBack', () => show('menu')); on('pauseBtn', () => pause(true)); on('resume', () => pause(false)); on('retry', () => startMatch()); on('quit', () => leave()); $('full').hidden = !document.fullscreenEnabled; on('full', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); });
+on('helpOpen', () => show('help')); on('helpBack', () => show('menu')); on('pauseBtn', () => pause(true)); on('resume', () => pause(false)); on('retry', () => startMatch()); on('quit', () => leave());
 new MutationObserver(() => $('retry').hidden = G.mode !== 'host').observe($('pause'), { attributes: true, attributeFilter: ['hidden'] });
 for (const b of document.querySelectorAll('.mute')) b.onclick = () => { Snd.start(); store.set('sound', Snd.toggle()); sayMute(); }; const sayMute = () => { for (const b of document.querySelectorAll('.mute')) b.textContent = Snd.on ? 'Sound on' : 'Sound off'; }; $('botsOn').onchange = e => { G.bots = e.target.checked; drawLobby(); Net.set('h', lobbyState('lobby')); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'host' && !G.net && G.m.phase < 3) pause(true); Snd.ctx?.suspend?.().catch(() => { }); } else { Snd.ctx?.resume?.().catch(() => { }); if (G.mode !== 'menu') wake(true); } });
@@ -1340,6 +1357,33 @@ Snd.on = store.get('sound', true); sayMute(); pickers(); let rz; addEventListene
 function openedFromLink() { if (Net.kind !== 'rtc' || G.net) return; const r = readQR('#' + location.hash.slice(1)); if (!r) return; if (r.code) { $('codeIn').value = r.code.toUpperCase(); show('join'); } else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } pairGuest(r.offer); } }
 openedFromLink(); addEventListener('hashchange', openedFromLink); $('scanOpen').hidden = Net.kind !== 'rtc'; if (Net.kind === 'rtc' && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker?.register('sw.js').catch(() => { });   // keeps a copy for playing offline
 requestAnimationFrame(frame);
+
+/* ---------- Full screen ----------
+   Phones go full screen by themselves when a match starts, so turning to landscape shows no browser bars.
+   Browsers only allow it right after a touch, so it hangs on the buttons and on the first touch in the match.
+   iPhones have no full screen for web pages: there the way in is the Home Screen, which opens without bars. */
+const Full = {
+  auto: true, root: document.documentElement,
+  can: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+  get on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  get app() { return navigator.standalone === true || matchMedia('(display-mode: fullscreen)').matches && !this.on || matchMedia('(display-mode: standalone)').matches; },
+  get iphone() { return /iPhone|iPod/.test(navigator.userAgent); },
+  enter() { if (!this.can || this.on || this.app) return; try { const r = this.root.requestFullscreen ? this.root.requestFullscreen({ navigationUI: 'hide' }) : this.root.webkitRequestFullscreen(); r && r.catch && r.catch(() => { }); } catch (e) { } },
+  leave() { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); r && r.catch && r.catch(() => { }); } catch (e) { } },
+  toggle() { if (this.on) { this.auto = false; this.leave(); } else { this.auto = true; this.enter(); } },
+  sync() { const guide = !this.can && this.iphone && !this.app && Net.kind === 'rtc', show = this.can && !this.app; $('fullBtn').hidden = !show || this.on; $('full').hidden = !show; $('full').textContent = this.on ? 'Exit full screen' : 'Full screen'; $('fullOpen').hidden = !show && !guide; $('fullOpen').textContent = this.on ? 'Exit full screen' : 'Full screen'; },
+};
+panels.push('home');
+on('fullBtn', () => Full.toggle()); on('full', () => Full.toggle()); on('fullOpen', () => Full.can ? Full.toggle() : show('home')); on('homeBack', () => show('menu'));
+// any button that leads into a match, then any touch during one
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && touchy && Full.auto && G.mode !== 'menu' && !['pauseBtn', 'full', 'fullBtn'].includes(b.id)) Full.enter(); });
+cv.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && Full.auto && G.mode !== 'menu') Full.enter(); });
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => {
+  if (!Full.on && G.mode !== 'menu' && !document.hidden) Full.auto = false;      // they left on purpose, so don't drag them back in
+  Full.sync(); setTimeout(resize, 60); setTimeout(resize, 400);
+});
+addEventListener('orientationchange', () => { setTimeout(resize, 200); setTimeout(resize, 600); });      // some phones report the new size late
+Full.sync();
 
 }
 </script>
